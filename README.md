@@ -1,99 +1,127 @@
-Project Overview
+# Cultiva-AI (GeoCrops-Core)
 
-GeoCrops-Core is a production-grade agricultural intelligence platform designed to provide hyper-local weather insights and crop-specific recommendations. By integrating spatial data processing with real-time meteorological forecasting, the system enables precise decision-making for small-scale and commercial farming operations.
+> A production-grade agricultural intelligence platform delivering hyper-local weather insights and crop-specific recommendations.
 
-The architecture is built to handle complex geographical boundaries using PostGIS, ensuring that weather alerts are not generalized by city but are specific to the unique coordinates of an individual farm plot.
-Technical Stack
+---
 
-    Backend: Node.js with Fastify (TypeScript)
+## Overview
 
-    Database: PostgreSQL 16 with PostGIS extension
+**Cultiva-AI** empowers farmers — from smallholders to commercial operations — with precise, spatially-aware agricultural intelligence. Unlike city-level weather apps, Cultiva-AI fetches weather data for the exact coordinates of each registered farm boundary using PostGIS spatial processing.
 
-    ORM: Prisma
+**Key capabilities:**
+- 🌍 Register farm boundaries as GeoJSON Polygons, stored with PostGIS precision
+- 🌤️ 5-day hyper-local forecasts fetched per farm centroid from weather providers
+- 🚨 Crop-specific heat stress, frost risk, and drought alerts
+- 📊 Actionable recommendations tailored to crop type and growth stage
+- 📡 REST API with OpenAPI / Swagger documentation
+- 📱 Offline-first PWA support (Phase 3)
 
-    Frontend: React 18, Tailwind CSS, Leaflet.js
+---
 
-    Environment: Docker / Docker Compose
+## Technology Stack
 
-    Data Pipeline: Scheduled ETL service for meteorological ingestion
+| Layer | Technology |
+|---|---|
+| Backend | Node.js 20, Fastify 5 (TypeScript) |
+| Database | PostgreSQL 16 + PostGIS |
+| ORM | Prisma 7 |
+| Validation | Zod 4 |
+| Frontend | React 19, Vite 8, Tailwind CSS 4 |
+| Maps | Leaflet.js |
+| Containerization | Docker + Docker Compose |
 
-Architecture Components
-1. Spatial Data Layer
+---
 
-Unlike standard relational models, GeoCrops-Core utilizes PostGIS geometry types. This allows the system to store farm boundaries as polygons rather than single points. This enables spatial queries such as calculating the centroid of a farm for weather fetching or performing intersection checks with localized storm cells.
-2. Meteorological ETL Engine
+## Quick Start
 
-A background service manages the ingestion of weather data from external providers. The engine performs:
+### Prerequisites
 
-    Standardization of heterogeneous weather units.
+- [Docker](https://www.docker.com/) and Docker Compose
+- [Node.js](https://nodejs.org/) 20.x or higher
+- A weather provider API key (OpenWeatherMap or similar)
 
-    Centroid-based forecast retrieval for registered polygons.
+### Installation
 
-    Caching layers to reduce API latency and costs.
-
-3. Recommendation Logic
-
-The advisor service cross-references specific crop phenotypes (e.g., heat sensitivity thresholds for specific growth stages) against the 5-day forecast to generate actionable alerts.
-Getting Started
-Prerequisites
-
-    Docker and Docker Compose
-
-    Node.js 20.x or higher
-
-    A valid API key from a supported weather provider (OpenWeatherMap or similar)
-
-Installation
-
-    Clone the repository:
-    Bash
-
-git clone [https://github.com/essiebx/Cultiva-AI.git
+```bash
+# 1. Clone the repository
+git clone https://github.com/essiebx/Cultiva-AI.git
 cd Cultiva-AI
 
-Configure environment variables:
-Bash
-
+# 2. Configure environment variables
 cp .env.example .env
 # Edit .env with your database credentials and API keys
 
-Initialize the infrastructure:
-Bash
+# 3. Start the database
+docker-compose up -d postgres
 
-docker-compose up -d
-
-Install dependencies and run migrations:
-Bash
-
+# 4. Install backend dependencies and run migrations
+cd backend
 npm install
 npx prisma migrate dev
 
-Start the development server:
-Bash
+# 5. Install frontend dependencies
+cd ../frontend
+npm install
 
-    npm run dev
+# 6. Start development servers (in separate terminals)
+# Backend → http://localhost:3000
+cd backend && npm run dev
 
-API Documentation
-POST /api/v1/plots
+# Frontend → http://localhost:5173
+cd frontend && npm run dev
+```
 
-Registers a new farm boundary.
+API documentation (Swagger UI) is available at: **`http://localhost:3000/docs`**
 
-    Payload: GeoJSON Polygon
+---
 
-    Description: Validates coordinates and persists the spatial boundary to the PostGIS-enabled database.
+## API Quick Reference
 
-GET /api/v1/advisor/:plotId
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/v1/auth/register` | Register a new user |
+| `POST` | `/api/v1/auth/login` | Authenticate and receive a JWT |
+| `POST` | `/api/v1/plots` | Register a new farm boundary |
+| `GET` | `/api/v1/plots` | List all user plots |
+| `GET` | `/api/v1/plots/:id` | Get a single plot |
+| `PATCH` | `/api/v1/plots/:id` | Update plot metadata |
+| `DELETE` | `/api/v1/plots/:id` | Soft-delete a plot |
+| `GET` | `/api/v1/advisor/:plotId` | Get crop advisory for a plot |
+| `GET` | `/health` | Health check |
 
-Retrieves crop-specific insights for a defined plot.
+---
 
-    Response: JSON object containing weather forecast, risk assessment, and recommended agricultural actions.
+## Project Documentation
 
-Development Roadmap
+| Document | Description |
+|---|---|
+| [PRD.md](./docs/PRD.md) | Product Requirements Document — features, personas, success metrics, roadmap |
+| [TRD.md](./docs/TRD.md) | Technical Requirements Document — architecture, data models, API contracts, infra |
+| [SDD.md](./docs/SDD.md) | System Design Document — component design, data flows, design decisions |
+| [API.md](./docs/API.md) | Full API Reference — all endpoints, request/response schemas, examples |
+| [ADR.md](./docs/ADR.md) | Architecture Decision Records — rationale behind key technical choices |
+| [CONTRIBUTING.md](./docs/CONTRIBUTING.md) | Contributor guide — setup, conventions, PR process, testing |
 
-    Phase 1: Core spatial infrastructure and plot registration.
+---
 
-    Phase 2: Integration of real-time weather ETL and basic heat/frost alerting.
+## Development Roadmap
 
-    Phase 3: Offline-first mobile synchronization via Service Workers and IndexedDB.
+| Phase | Milestone | Status |
+|---|---|---|
+| **Phase 1** | Core spatial infrastructure, plot CRUD, PostGIS schema | 🔄 In Progress |
+| **Phase 2** | Weather ETL engine, 5-day forecast, heat/frost alert engine | 📋 Planned Q3 2026 |
+| **Phase 3** | Offline-first PWA, IndexedDB sync, mobile-optimized UI | 📋 Planned Q4 2026 |
+| **Phase 4** | Multi-spectral satellite imagery (NDVI, soil moisture) | 📋 Planned Q1 2027 |
+| **Phase 5** | ML-driven predictive advisory, pest risk scoring | 📋 Planned Q2 2027 |
 
-    Phase 4: Multi-spectral satellite imagery integration for soil moisture monitoring.
+---
+
+## Contributing
+
+Please read [CONTRIBUTING.md](./docs/CONTRIBUTING.md) before submitting a pull request.
+
+---
+
+## License
+
+ISC License — see `LICENSE` for details.
